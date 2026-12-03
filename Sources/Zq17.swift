@@ -24,6 +24,16 @@ struct Lq:Codable,Equatable,Identifiable {
  static func daily(_ day:String=Nq.day())->Self { .init(id:"d\(day)",n:0,seed:Nq.hash(day),moves:25,target:1600,fruit:14) }
  static func season(_ n:Int,month:String=Nq.month)->Self { .init(id:"s\(month)-\(n)",n:n,seed:Nq.hash(month+"-\(n)"),moves:28,target:1050+n*90,fruit:10+n) }
 }
+/// One gravity step. Each destination has a source row, including negative rows for new sweets.
+struct CandyCascade {
+ let matchedBoard: [Vq]
+ let removed: Set<Int>
+ let landedBoard: [Vq]
+ let sourceRows: [Int]
+ let points: Int
+ let heartsAfter: Int
+}
+
 struct Bq:Codable,Equatable {
  var l:Lq; var cells:[Vq]; var rng:Zq17; var left:Int; var score=0; var fruit=0; var done=false; var won=false
  var cleared:[Int]=[]; var bursts=0
@@ -32,10 +42,10 @@ struct Bq:Codable,Equatable {
  func runs()->[[Int]] { var out=[[Int]](); for line in 0..<14 { let ids=(0..<7).map { line<7 ? line*7+$0 : $0*7+(line-7) }; var i=0; while i<7 { var j=i+1; while j<7 && cells[ids[i]].v>=0 && cells[ids[j]].v==cells[ids[i]].v { j+=1 }; if j-i>=3 { out.append(Array(ids[i..<j])) }; i=j } }; return out }
  static func near(_ a:Int,_ b:Int)->Bool { abs(a/7-b/7)+abs(a%7-b%7)==1 }
  func hint()->[Int]? { for a in cells.indices { for b in [a+1,a+7] where b<49 && Self.near(a,b) { if cells[a].p>0 && cells[b].p>0 { return [a,b] }; var x=self; x.cells.swapAt(a,b); if !x.runs().isEmpty { return [a,b] } } }; return nil }
- mutating func swap(_ a:Int,_ b:Int)->Bool { guard !done, cells.indices.contains(a),cells.indices.contains(b),Self.near(a,b) else{return false}; cells.swapAt(a,b); let duo=cells[a].p>0 && cells[b].p>0; guard duo || !runs().isEmpty else { cells.swapAt(a,b); return false }; left-=1; settle(preferred:b,forced:duo ? [a,b]:[]); return true }
- mutating func boost(_ index:Int)->Bool { guard !done,cells.indices.contains(index) else{return false}; settle(preferred:nil,forced:Array(Set((0..<49).filter { abs($0/7-index/7)<=1 && abs($0%7-index%7)<=1 })));return true }
+ mutating func swap(_ a:Int,_ b:Int, onCascade: ((CandyCascade) -> Void)? = nil)->Bool { guard !done, cells.indices.contains(a),cells.indices.contains(b),Self.near(a,b) else{return false}; cells.swapAt(a,b); let duo=cells[a].p>0 && cells[b].p>0; guard duo || !runs().isEmpty else { cells.swapAt(a,b); return false }; left-=1; settle(preferred:b,forced:duo ? [a,b]:[], onCascade:onCascade); return true }
+ mutating func boost(_ index:Int, onCascade: ((CandyCascade) -> Void)? = nil)->Bool { guard !done,cells.indices.contains(index) else{return false}; settle(preferred:nil,forced:Array(Set((0..<49).filter { abs($0/7-index/7)<=1 && abs($0%7-index%7)<=1 })), onCascade:onCascade);return true }
  mutating func shuffle()->Bool { guard !done else{return false}; generate(); cleared=[]; return true }
- mutating func settle(preferred:Int?,forced:[Int]) {
+ mutating func settle(preferred:Int?,forced:[Int], onCascade: ((CandyCascade) -> Void)? = nil) {
   cleared=[]; bursts=0; var force=Set(forced); var cycles=0
   while cycles<80 {
    let groups=runs(); if groups.isEmpty && force.isEmpty { break }; cycles+=1
@@ -44,9 +54,30 @@ struct Bq:Codable,Equatable {
    for g in groups where g.count>=4 { let pos = preferred.flatMap { g.contains($0) ? $0:nil } ?? g[g.count/2]; if cells[pos].p==0 { special[pos] = max(special[pos] ?? 0,g.count>=5 ? 2:1) } }
    var pending=Array(hits); var seen=Set<Int>()
    while let i=pending.popLast() { if !seen.insert(i).inserted {continue}; if cells[i].p>0 { bursts+=1; let extra=(0..<49).filter { cells[i].p==1 ? $0/7==i/7 : abs($0/7-i/7)<=1 && abs($0%7-i%7)<=1 }; for j in extra where hits.insert(j).inserted { pending.append(j) }; special[i]=nil } }
+   let points = hits.count * 40
    for i in hits { if cells[i].v==0 {fruit+=1}; score+=40; cleared.append(i) }
    for (i,p) in special { cells[i].p=p; hits.remove(i) }
-   for col in 0..<7 { var kept=(0..<7).reversed().map{$0*7+col}.filter{!hits.contains($0)}.map{cells[$0]}; while kept.count<7 {kept.append(Vq(v:rng.pick(6)))}; for r in 0..<7 {cells[(6-r)*7+col]=kept[r]} }
+   let matchedBoard = cells
+   var sourceRows = Array(repeating: 0, count: cells.count)
+   for col in 0..<7 {
+    var destinationRow = 6
+    for row in (0..<7).reversed() where !hits.contains(row * 7 + col) {
+     let destination = destinationRow * 7 + col
+     cells[destination] = matchedBoard[row * 7 + col]
+     sourceRows[destination] = row
+     destinationRow -= 1
+    }
+    var spawnRow = -1
+    while destinationRow >= 0 {
+     let destination = destinationRow * 7 + col
+     cells[destination] = Vq(v: rng.pick(6))
+     sourceRows[destination] = spawnRow
+     destinationRow -= 1
+     spawnRow -= 1
+    }
+   }
+   onCascade?(CandyCascade(matchedBoard: matchedBoard, removed: hits, landedBoard: cells,
+                          sourceRows: sourceRows, points: points, heartsAfter: fruit))
   }
   won=score>=l.target && fruit>=l.fruit; done=won || left<=0
   if !done && hint()==nil {generate()}

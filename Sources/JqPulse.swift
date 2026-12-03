@@ -25,9 +25,39 @@ import UserNotifications
  func open(_ l:Lq) { board=sessions[l.id].flatMap{ $0.done ? nil:$0 } ?? Bq(l);remember() }
  func remember() {if let b=board {sessions[b.l.id]=b};save()}
  func finish() { guard let b=board else{return}; sessions[b.l.id]=b; if b.won { let old=p.results[b.l.id] ?? Rq(stars:0,score:0);p.results[b.l.id]=Rq(stars:max(old.stars,b.stars),score:max(old.score,b.score)); };save() }
- func move(_ a:Int,_ b:Int) {guard var x=board else{return};if x.swap(a,b){board=x;touch();finish()}else{message=T("Match three to make a move")}}
- func boost(_ pos:Int) { guard p.boosters("burst")>0,var b=board,b.boost(pos) else{message=T("Earn more tools by completing levels");return};p.uses[UUID().uuidString]="burst";board=b;touch();finish() }
- func shuffle() {guard p.boosters("mix")>0,var b=board,b.shuffle() else {message=T("Earn more tools by completing levels");return};p.uses[UUID().uuidString]="mix";board=b;touch();finish()}
+ @discardableResult
+ func move(_ first: Int, _ second: Int, onCascade: ((CandyCascade) -> Void)? = nil) -> Bool {
+  guard var next = board, next.swap(first, second, onCascade: onCascade) else { return false }
+  board = next
+  touch()
+  finish()
+  return true
+ }
+
+ @discardableResult
+ func boost(_ position: Int, onCascade: ((CandyCascade) -> Void)? = nil) -> Bool {
+  guard p.boosters("burst") > 0, var next = board, next.boost(position, onCascade: onCascade) else {
+   message = T("Earn more tools by completing levels")
+   return false
+  }
+  p.uses[UUID().uuidString] = "burst"
+  board = next
+  touch()
+  finish()
+  return true
+ }
+ @discardableResult
+ func shuffle() -> Bool {
+  guard p.boosters("mix") > 0, var next = board, next.shuffle() else {
+   message = T("Earn more tools by completing levels")
+   return false
+  }
+  p.uses[UUID().uuidString] = "mix"
+  board = next
+  touch()
+  finish()
+  return true
+ }
  func choose(_ k:Int) {guard p.stars >= [0,15,40,80][k] else{return};p.skin=k;p.skinStamp=Date().timeIntervalSince1970;save()}
  func touch() {if sound && !silentQA {UIImpactFeedbackGenerator(style:.soft).impactOccurred()}}
  func save() {

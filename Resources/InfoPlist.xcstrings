@@ -1,59 +1,71 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "CFBundleDisplayName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
           }
         },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
           }
         },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
           }
         },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
           }
         },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
           }
         },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Candy Match"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Candy Match"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Candy Match"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
