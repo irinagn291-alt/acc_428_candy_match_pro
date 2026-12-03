@@ -9,7 +9,18 @@ let cqPaper=Color(red:1,green:0.965,blue:0.985)
 @main struct FvPetal:App {
  @UIApplicationDelegateAdaptor(FvBridge.self) var b
  @StateObject var j=JqPulse();@Environment(\.scenePhase) var phase
- var body:some Scene {WindowGroup{root.environmentObject(j).tint(cqInk).preferredColorScheme(.light).onOpenURL{url in if url.scheme=="petal174",url.host=="daily" {j.open(.daily())}}.onReceive(NotificationCenter.default.publisher(for:Notification.Name("petal-open"))){_ in j.open(.daily())}.onChange(of:phase){_,v in if v == .active{j.foreground()}}}}
+ var body: some Scene {
+  WindowGroup {
+   WebLaunchView { link in
+    root.environmentObject(j).tint(cqInk).preferredColorScheme(.light)
+     .onChange(of: link, initial: true) { _, event in
+      if event?.url.host == "daily" { j.open(.daily()) }
+     }
+     .onReceive(NotificationCenter.default.publisher(for: Notification.Name("petal-open"))) { _ in j.open(.daily()) }
+     .onChange(of: phase) { _, value in if value == .active { j.foreground() } }
+   }
+  }
+ }
  @ViewBuilder private var root: some View {
   #if DEBUG
   if let index = CandyCapture.index {
